@@ -1,28 +1,24 @@
-# PlatformIO build and dependency cache
-.pio/
-
-# Local agent tooling and private reference material
-.agents/
-参考文档/
-.local-backups/
-
-# Firmware/build products
-*.bin
+# Arduino IDE and compiler output
+build/
 *.elf
 *.map
-*.hex
-*.uf2
-*.tmp
 *.o
 *.a
+*.hex
+*.uf2
+*.bin
+!/firmware/factory-ui/NiceMCU-32S-Factory-UI-v2.0.2.bin
 
-# IDE and editor-local settings
+# Local working files, reference copies and backups
+/.agents/
+/.local-backups/
+/参考文档/
+/.pio/
 .vscode/
 .idea/
 .clangd/
 *.code-workspace
-
-# Logs and local operating-system files
+*.tmp
 *.log
 logs/
 *.swp
@@ -31,7 +27,7 @@ logs/
 .DS_Store
 Thumbs.db
 
-# Local configuration and credentials -- commit an explicitly named example file instead
+# Local settings and credentials
 .env
 .env.*
 !.env.example

@@ -1,74 +1,59 @@
-# NiceMCU 2.8 IPS Factory UI
+# NiceMCU-32S-DEV_2.8IPS
 
-English version: [README_EN.md](./README_EN.md)
+[English](README_EN.md) · [Arduino 源码](Factory_UI/) · [烧录说明](firmware/factory-ui/README.md) · [原理图](docs/NiceMCU-32S-2.8IPS_原理图V2.0.pdf)
 
-面向 `NiceMCU-32S-DEV_2.8IPS` 开发板的 ESP32 + LVGL 显示框架与 Factory UI 示例项目。项目使用 PlatformIO 构建，配置文件为 `platformio.ini`。
+**Factory UI v2.0.2** 是这款 ESP32 开发板的 Arduino 示例，可用来测试 2.8 英寸 IPS 触摸屏和背光。
 
-## 界面预览
+![Factory UI 的 Home、IO、WiFi 和 SD 页面，图中数值为示例](docs/images/factory-ui-v2.0.2.png)
 
-![Factory UI 界面预览](./docs/images/factory-ui.png)
+## 触摸和背光
 
-## 功能
+在卡片上左右滑动，或点下方的圆点翻页。按住屏幕时，右上角显示 `T: DOWN`，坐标随手指移动。松手后显示 `T: UP`，保留最后一次触摸的坐标。
 
-- 提供基于 LVGL 的 Factory UI 示例
-- 包含 Home、IO、WiFi、SD 四个页面入口
-- 支持横向分页与页码指示
-- 提供 ST7789 显示与 CST816D 触摸适配
+开机或按 RST 复位后，背光为 100%。短按 **BOOT** 逐档切换，顺序是 100% → 75% → 57% → 25% → 100%。想直接调到最亮，按住 BOOT 至少 1.2 秒再松开即可。
 
-## 硬件与软件栈
+也可以点 **IO → Adjust** 选亮度。坐标下方的百分比约 1.5 秒后消失，亮度保持不变。
 
-- 开发板：NiceMCU-32S-DEV_2.8IPS
-- MCU：ESP32
-- 显示屏：ST7789，240 × 320
-- 触摸芯片：CST816D
-- GUI 框架：LVGL 9.5.0
-- 开发环境：PlatformIO（Arduino 框架）
+Home 第二页显示运行时间、剩余堆内存和 Flash 容量。WiFi 和 SD 只展示界面，不联网，也不读写存储卡。
 
-## 项目定位
+## 用 Arduino IDE 上传
 
-本项目提供一个可运行的 ESP32 TFT 显示框架，以及可继续扩展的 Factory UI 原型。
+1. 解压后保留整个 `Factory_UI` 文件夹，用 Arduino IDE 2.x 打开 [Factory_UI.ino](Factory_UI/Factory_UI.ino)。
+2. 在开发板管理器中安装 **esp32 by Espressif Systems 3.3.13**，无需另装库。
+3. 选择 **ESP32 Dev Module** 和对应串口，按下表设置后点击“验证”。备份好原有程序和数据后，再点“上传”。
 
-当前重点是显示与触摸链路、页面结构和主题样式；`IO / WiFi / SD` 页面暂不包含完整业务功能。
+| 选项 | 设置 |
+| --- | --- |
+| Flash Size | 4 MB |
+| Flash Mode / Flash Frequency | DIO / 40 MHz |
+| Partition Scheme | Default 4MB with spiffs |
+| PSRAM | Disabled |
+| Erase All Flash Before Sketch Upload | Disabled |
 
-项目适合作为出厂默认 UI 或显示框架的参考实现，也可作为后续功能开发的界面基础。
+示例使用 Arduino-ESP32 3.x 的 LEDC 接口，不兼容 2.x。详见 [安装与排查指南](Factory_UI/README.md)。
 
-## 界面说明
+## 直接烧录固件
 
-`Factory UI` 采用三段式布局：
+[下载 Factory UI v2.0.2（BIN）](firmware/factory-ui/NiceMCU-32S-Factory-UI-v2.0.2.bin?raw=1) · [烧录步骤及 SHA-256](firmware/factory-ui/README.md)
 
-- 顶部：蓝色标题栏，显示 `Factory UI`
-- 中部：白色圆角信息卡片，支持左右滑动分页
-- 底部：固定四个入口按钮 `Home / IO / WiFi / SD`
+> **烧录前请备份。** 这是合并固件，起始地址填 `0x0000`，不要填 `0x10000`。写入时会覆盖引导程序、分区表和应用，并清空默认 NVS 分区中的设置。
 
-四个入口均复用同一套横向分页卡片框架。切换入口时会回到对应页面的第一页，卡片底部以圆点指示当前分页位置。
+## 硬件资料
 
-## 说明与限制
+- [开发板原理图 V2.0（PDF）](docs/NiceMCU-32S-2.8IPS_原理图V2.0.pdf)
+- [开发板产品手册 V2.0（DOCX）](docs/NiceMCU_32S_2.8IPS产品手册V2.0.docx)
+- [XH-32S 模组手册 V2.0（DOCX）](docs/SPARKLEIOT_XH-32S模组手册V2.0本.docx)
+- [HS-CT28QV-A082-TPM 屏幕规格书（PDF）](docs/DIY0159_HS-CT28QV-A082-TPM_%20SPEC.pdf)
 
-当前 `Home / IO / WiFi / SD` 页面中展示的字段均为演示或占位数据，主要用于验证：
+| 板载器件 | ESP32 引脚 |
+| --- | --- |
+| ST7789（240 × 320） | MOSI 13、SCLK 14、CS 15、DC 12 |
+| CST816D（I²C 地址 `0x15`） | SDA 33、SCL 32、INT 36 |
+| 屏幕与触摸共用复位 | `EN_RST`，接模组 EN 引脚 |
+| ADC 输入 | GPIO34，接板载分压电路 |
+| 背光 | GPIO25，400 Hz PWM，高电平有效 |
+| BOOT | GPIO0，低电平有效 |
 
-- 验证页面布局
-- 验证分页交互
-- 验证字段密度、截断和留白
-- 验证整体显示框架是否稳定
+引脚定义见 [BoardConfig.h](Factory_UI/BoardConfig.h)。将串口监视器的波特率设为 **115200**，发送 `?` 可查看当前页面、亮度和触摸状态。
 
-这些内容**不代表实际运行时的硬件状态**，也**尚未接入实时板级数据**。可根据具体需求替换为真实状态或检测结果。
-
-## 项目结构
-
-- `src/main.cpp`：应用入口、LVGL tick 与 UI 启动
-- `src/nicemcu_display.cpp`：ST7789、CST816D、LVGL 显示与触摸适配
-- `src/factory_ui.cpp`：Factory UI 主界面结构、分页逻辑与 tab 切换
-- `include/factory_ui/`：UI 头文件，包含 app、styles、theme 的接口声明
-- `include/nicemcu/`：NiceMCU 驱动接口与目标硬件参数
-
-## 显示与触摸驱动
-
-项目针对该开发板提供独立的最小显示与触摸驱动实现，便于在清理 `.pio`、重新安装依赖或迁移开发环境后复现。
-
-- 显示与触摸驱动：`src/nicemcu_display.cpp`
-- 硬件参数：`include/nicemcu/board_config.h`
-- UI 框架：PlatformIO 管理的 `lvgl/lvgl`
-
-## 许可证
-
-本项目采用 [MIT License](./LICENSE)。
+代码采用 [MIT 许可证](LICENSE)，Montserrat 字形采用 [SIL OFL 1.1](Factory_UI/OFL.txt)。

@@ -1,74 +1,59 @@
-# NiceMCU 2.8 IPS Factory UI
+# NiceMCU-32S-DEV_2.8IPS
 
-[中文说明](./README.md)
+[简体中文](README.md) · [Arduino sketch](Factory_UI/) · [Flashing guide](firmware/factory-ui/README_EN.md) · [Schematic](docs/NiceMCU-32S-2.8IPS_原理图V2.0.pdf)
 
-An ESP32 + LVGL display framework and Factory UI example for the `NiceMCU-32S-DEV_2.8IPS` development board. The project is built with PlatformIO; its configuration is in `platformio.ini`.
+**Factory UI v2.0.2** is an Arduino sketch for testing the 2.8-inch IPS touchscreen and backlight on this ESP32 board.
 
-## UI Preview
+![Home, IO, WiFi and SD tabs in Factory UI, with sample readings](docs/images/factory-ui-v2.0.2.png)
 
-![Factory UI preview](./docs/images/factory-ui.png)
+## Touch and backlight
 
-## Features
+Swipe left or right on a card or tap the dots to change pages. As you drag, the top right shows `T: DOWN` and the current coordinates. Lift your finger and the label changes to `T: UP`, keeping the last position.
 
-- Provides a Factory UI example built with LVGL
-- Includes Home, IO, WiFi, and SD page entries
-- Supports horizontal paging with page indicators
-- Includes ST7789 display and CST816D touch integration
+The backlight starts at 100% on power-up or reset (RST). Press **BOOT** briefly to cycle through 100% → 75% → 57% → 25% → 100%. To jump back to full brightness, hold BOOT for at least 1.2 seconds and release.
 
-## Hardware and Software Stack
+You can also tap **IO → Adjust** to pick a level. The percentage disappears after about 1.5 seconds. The brightness stays at the level you chose.
 
-- Development board: NiceMCU-32S-DEV_2.8IPS
-- MCU: ESP32
-- Display: ST7789, 240 × 320
-- Touch controller: CST816D
-- GUI framework: LVGL 9.5.0
-- Development environment: PlatformIO with the Arduino framework
+Swipe left on Home to see uptime, free heap and flash capacity. The WiFi and SD tabs are demos. The sketch never connects to a network or accesses the card.
 
-## Project Scope
+## Upload with Arduino IDE
 
-This project provides a working ESP32 TFT display framework and an extensible Factory UI prototype.
+1. Extract the repository, keep the `Factory_UI` folder intact and open [Factory_UI.ino](Factory_UI/Factory_UI.ino) in Arduino IDE 2.x.
+2. Install **esp32 by Espressif Systems 3.3.13** in Boards Manager. No additional libraries are needed.
+3. Select **ESP32 Dev Module** and the serial port. Apply the settings below and click **Verify**. Back up your firmware and data before clicking **Upload**.
 
-Its current focus is the display and touch pipeline, page structure, and theme styling. The `IO / WiFi / SD` pages do not yet include complete application logic.
+| Option | Setting |
+| --- | --- |
+| Flash Size | 4 MB |
+| Flash Mode / Flash Frequency | DIO / 40 MHz |
+| Partition Scheme | Default 4MB with spiffs |
+| PSRAM | Disabled |
+| Erase All Flash Before Sketch Upload | Disabled |
 
-It can serve as a reference for a factory-default UI or display framework, and as a UI foundation for further feature development.
+The sketch uses the Arduino-ESP32 3.x LEDC API and won't compile with 2.x. See the [setup and troubleshooting guide](Factory_UI/README_EN.md).
 
-## UI Overview
+## Flash the prebuilt firmware
 
-The `Factory UI` uses a three-part layout:
+[Download Factory UI v2.0.2 (BIN)](firmware/factory-ui/NiceMCU-32S-Factory-UI-v2.0.2.bin?raw=1) · [Flashing steps and SHA-256](firmware/factory-ui/README_EN.md)
 
-- Top: a blue title bar labeled `Factory UI`
-- Center: white rounded information cards with horizontal paging
-- Bottom: four fixed entry buttons for `Home / IO / WiFi / SD`
+> **Back up the board first.** Write this merged image at `0x0000`. Do not use `0x10000`. Flashing replaces the bootloader, partition table and application, and clears settings in the default NVS partition.
 
-All four entries reuse the same horizontally paged card framework. Switching entries returns to the first page, and dots at the bottom of each card indicate the active page.
+## Hardware
 
-## Notes and Limitations
+- [Board schematic v2.0 (PDF)](docs/NiceMCU-32S-2.8IPS_原理图V2.0.pdf)
+- [Board manual v2.0 (DOCX)](docs/NiceMCU_32S_2.8IPS产品手册V2.0.docx)
+- [XH-32S module manual v2.0 (DOCX)](docs/SPARKLEIOT_XH-32S模组手册V2.0本.docx)
+- [HS-CT28QV-A082-TPM display specification (PDF)](docs/DIY0159_HS-CT28QV-A082-TPM_%20SPEC.pdf)
 
-The fields on the `Home / IO / WiFi / SD` pages currently contain demo or placeholder data. They are used to validate:
+| Component | ESP32 pins |
+| --- | --- |
+| ST7789 (240 × 320) | MOSI 13, SCLK 14, CS 15, DC 12 |
+| CST816D (I²C address `0x15`) | SDA 33, SCL 32, INT 36 |
+| Shared display and touch reset | `EN_RST`, connected to the module’s EN pin |
+| ADC input | GPIO34, connected to the onboard voltage divider |
+| Backlight | GPIO25, active-high 400 Hz PWM |
+| BOOT | GPIO0, active low |
 
-- page layout
-- paging interactions
-- field density, truncation, and spacing
-- overall display framework stability
+See [BoardConfig.h](Factory_UI/BoardConfig.h) for pin assignments. Set Serial Monitor to **115200** baud and send `?` to check the current page, brightness and touch status.
 
-They do **not** represent live hardware state, and real-time board data has **not** been integrated. Replace them with actual status or test results as needed.
-
-## Project Structure
-
-- `src/main.cpp`: application entry, LVGL tick handling, and UI startup
-- `src/nicemcu_display.cpp`: ST7789, CST816D, LVGL display, and touch integration
-- `src/factory_ui.cpp`: Factory UI structure, paging logic, and tab switching
-- `include/factory_ui/`: UI headers for the app, styles, and theme layers
-- `include/nicemcu/`: NiceMCU driver API and target hardware parameters
-
-## Display and Touch Driver
-
-The project provides a standalone minimal display and touch driver implementation for this board. It can be reproduced after clearing `.pio`, reinstalling dependencies, or moving to a different development environment.
-
-- Display and touch driver: `src/nicemcu_display.cpp`
-- Hardware configuration: `include/nicemcu/board_config.h`
-- UI framework: PlatformIO-managed `lvgl/lvgl`
-
-## License
-
-This project is licensed under the [MIT License](./LICENSE).
+[MIT license](LICENSE) for the code · [SIL OFL 1.1](Factory_UI/OFL.txt) for the Montserrat glyphs.
